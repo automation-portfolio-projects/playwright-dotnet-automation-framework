@@ -1,0 +1,31 @@
+{
+  "language": {
+    "feature": "en"
+  },
+  "bindingCulture": {
+    "name": "en"
+  },
+  "unitTestProvider": {
+    "name": "NUnit",
+    "generatorProvider": "NUnit"
+  },
+  "plugins": [
+    {
+      "name": "SpecFlow.NUnit",
+      "type": "Runtime"
+    }
+  ],
+  "trace": {
+    "traceSuccessfulSteps": true,
+    "traceTimings": true,
+    "minTracedDuration": "0:00:00.1"
+  },
+  "runtime": {
+    "missingOrPendingStepsOutcome": "Inconclusive",
+    "stopAtFirstError": false,
+    "obsoleteBehavior": "Error",
+    "toolIntegration": {
+      "type": "SpecFlow+LivingDoc"
+    }
+  }
+}

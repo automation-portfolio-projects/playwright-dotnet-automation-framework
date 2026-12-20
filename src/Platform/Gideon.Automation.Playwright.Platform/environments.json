@@ -1,0 +1,16 @@
+{
+  "AutomationEnvironments": [
+    {
+      "HostUri": "https://www.google.com/",
+      "Tag": "qa"
+    },
+    {
+      "HostUri": "https://dummy/",
+      "Tag": "dev"
+    },
+    {
+      "HostUri": "https://dummy/",
+      "Tag": "production"
+    }
+  ]
+}

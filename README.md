@@ -21,14 +21,14 @@ From the repository root:
 ```powershell
 dotnet restore Gideon.Automation.slnx
 dotnet build Gideon.Automation.slnx -c Release --no-restore
-pwsh -File ./src/Platform/Gideon.Automation.Playwright.Platform/bin/Release/net10.0/playwright.ps1 install chromium
+./scripts/ci/Install-Browser.ps1
 ./scripts/ci/Run-Tests.ps1 -Category All
 ./scripts/ci/Run-Tests.ps1 -Category Smoke
 ./scripts/ci/Run-Tests.ps1 -Category Regression
 ./scripts/ci/Run-Tests.ps1 -Category E2E
 ```
 
-The default local browser remains headed and maximized. Set `$env:TESTRUN_ISHEADLESS = 'true'` to run headless. On Linux, install Chromium with `--with-deps`.
+The default local browser remains headed and maximized. Set `$env:TESTRUN_ISHEADLESS = 'true'` to run headless. On Linux, install Chromium with `./scripts/ci/Install-Browser.ps1 -WithDependencies`.
 
 The CI runner selects `TESTRUN_AUTOMATIONRUNTYPE=Pipeline`, sets `TESTRUN_ISHEADLESS=true`, uses a configured viewport, and installs Chromium and its system dependencies explicitly.
 

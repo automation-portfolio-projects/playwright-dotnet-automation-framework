@@ -50,13 +50,7 @@ jobs:
 
       - name: Install Chromium and system dependencies
         shell: pwsh
-        run: |
-          $script = 'src/Platform/Gideon.Automation.Playwright.Platform/bin/Release/net10.0/playwright.ps1'
-          if (-not (Test-Path $script)) {
-            throw "Playwright installation script not found: $script"
-          }
-          & pwsh -NoProfile -File $script install --with-deps chromium
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        run: ./scripts/ci/Install-Browser.ps1 -WithDependencies
 
       - name: Execute test category and validate results
         shell: pwsh
@@ -65,7 +59,7 @@ jobs:
 
       - name: Publish test results and diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: test-results-${{ inputs.category }}
           path: artifacts/

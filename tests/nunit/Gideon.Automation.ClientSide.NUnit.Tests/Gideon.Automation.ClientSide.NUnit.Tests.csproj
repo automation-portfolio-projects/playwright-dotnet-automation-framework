@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Reqnroll.Autofac" />
+    <PackageReference Include="Reqnroll.NUnit" />
+    <PackageReference Include="nunit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+    <PackageReference Include="JunitXml.TestLogger" />
+    <PackageReference Include="Serilog" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Model\Gideon.Automation.ClientSide.Model.Domain\Gideon.Automation.ClientSide.Model.Domain.csproj" />
+    <ProjectReference Include="..\Gideon.Automation.ClientSide.NUnit.Bootstrap\Gideon.Automation.ClientSide.NUnit.Bootstrap.csproj" />
+    <ProjectReference Include="..\Gideon.Automation.ClientSide.NUnit.TestsData\Gideon.Automation.ClientSide.NUnit.TestsData.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="reqnroll.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="specflow.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="environment.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Features\Default.Definition.cs">
+      <DependentUpon>Default.feature</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+</Project>

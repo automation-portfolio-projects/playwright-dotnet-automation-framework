@@ -1,0 +1,28 @@
+<Solution>
+  <Folder Name="/Domain/">
+    <Project Path="src/Domain/Gideon.Automation.ClientSide.Domain/Gideon.Automation.ClientSide.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Model/">
+    <Project Path="src/Model/Gideon.Automation.ClientSide.Model.Domain/Gideon.Automation.ClientSide.Model.Domain.csproj" />
+    <Project Path="src/Model/Gideon.Automation.Playwright.Model.Platform/Gideon.Automation.Playwright.Model.Platform.csproj" />
+  </Folder>
+  <Folder Name="/Platform/">
+    <Project Path="src/Platform/Gideon.Automation.Common/Gideon.Automation.Common.csproj" />
+    <Project Path="src/Platform/Gideon.Automation.Playwright.Platform/Gideon.Automation.Playwright.Platform.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/mstest/" />
+  <Folder Name="/tests/nunit/">
+    <Project Path="tests/nunit/Gideon.Automation.ClientSide.NUnit.Bootstrap/Gideon.Automation.ClientSide.NUnit.Bootstrap.csproj" />
+    <Project Path="tests/nunit/Gideon.Automation.ClientSide.NUnit.Tests/Gideon.Automation.ClientSide.NUnit.Tests.csproj" />
+    <Project Path="tests/nunit/Gideon.Automation.ClientSide.NUnit.TestsData/Gideon.Automation.ClientSide.NUnit.TestsData.csproj" />
+  </Folder>
+  <Folder Name="/tests/xunit/" />
+</Solution>

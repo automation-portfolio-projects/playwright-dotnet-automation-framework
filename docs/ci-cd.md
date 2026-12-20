@@ -33,7 +33,7 @@ GitHub organization-owned private repositories require a supported paid plan for
 
 ## Reporting
 
-TRX results are uploaded even on failed test runs. Failure screenshots are written to artifacts/screenshots and attached to the NUnit result when possible. Artifacts are retained for 14 days. The headless browser has a fixed viewport; local headed execution retains the maximized window.
+TRX results are uploaded even on failed test runs. Failure screenshots are written to artifacts/screenshots and attached to the NUnit result when possible. Artifacts are retained for 14 days. The headless browser has a fixed viewport; local headed execution retains the maximized window. The runner is pinned to Ubuntu 22.04 to preserve Chromium sandboxing; reassess this when the hosted image is retired or a newer image supports the required sandbox.
 
 ## Release boundary
 

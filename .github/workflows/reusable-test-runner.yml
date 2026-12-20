@@ -14,7 +14,8 @@ permissions:
 jobs:
   build-and-test:
     name: Build and test
-    runs-on: ubuntu-latest
+    # Keep Chromium's sandbox enabled; Ubuntu 24.04+ restricts user namespaces.
+    runs-on: ubuntu-22.04
     timeout-minutes: 30
     env:
       DOTNET_NOLOGO: 'true'

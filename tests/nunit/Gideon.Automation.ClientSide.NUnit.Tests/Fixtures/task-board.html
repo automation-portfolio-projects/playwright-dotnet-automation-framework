@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task board</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 36rem; margin: 3rem auto; padding: 0 1rem; color: #172033; }
+    form { display: grid; gap: .75rem; margin: 1.5rem 0; }
+    input, button { font: inherit; padding: .5rem; }
+    button { cursor: pointer; }
+    li { margin: .5rem 0; }
+    [role="alert"] { color: #a32222; min-height: 1.5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Task board</h1>
+    <form id="task-form" novalidate>
+      <label for="task-name">Task name</label>
+      <input id="task-name" autocomplete="off">
+      <button type="submit">Add task</button>
+    </form>
+    <p id="validation" role="alert"></p>
+    <ul id="tasks" aria-label="Tasks"></ul>
+  </main>
+  <script>
+    const form = document.getElementById('task-form');
+    const input = document.getElementById('task-name');
+    const validation = document.getElementById('validation');
+    const tasks = document.getElementById('tasks');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const title = input.value.trim();
+      validation.textContent = '';
+      if (!title) {
+        validation.textContent = 'Task name is required.';
+        return;
+      }
+      const item = document.createElement('li');
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      const name = document.createElement('span');
+      name.textContent = title;
+      label.append(checkbox, ' ', name);
+      item.append(label);
+      tasks.append(item);
+      input.value = '';
+    });
+  </script>
+</body>
+</html>

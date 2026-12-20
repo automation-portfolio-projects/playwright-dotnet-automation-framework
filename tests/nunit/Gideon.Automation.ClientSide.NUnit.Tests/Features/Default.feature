@@ -1,7 +1,7 @@
 ﻿@Google
 @Search
 @Default
-@Smoke
+@External
 Feature: Default
 
 Scenario: 1. Validate google search engine

@@ -1,0 +1,68 @@
+name: Reusable test runner
+
+on:
+  workflow_call:
+    inputs:
+      category:
+        description: CI-eligible test category
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test
+    # Keep Chromium's sandbox enabled; Ubuntu 24.04+ restricts user namespaces.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      TESTRUN_ISHEADLESS: 'true'
+      TESTRUN_AUTOMATIONRUNTYPE: Pipeline
+      TESTRUN_INSTALLPLAYWRIGHT: 'false'
+      TESTRUN_ISPRINTENVIROMENTSVARIABLES: 'false'
+      AUTOMATIONCONFIGURATION_WRITETOCONSOLE: 'true'
+      TESTRUN_ARTIFACTSDIR: ${{ github.workspace }}/artifacts
+      TEST_CATEGORY: ${{ inputs.category }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Verify quality gate logic
+        shell: pwsh
+        run: ./scripts/ci/Test-QualityGate.ps1
+
+      - name: Restore solution
+        run: dotnet restore Gideon.Automation.slnx
+
+      - name: Build solution
+        run: dotnet build Gideon.Automation.slnx --configuration Release --no-restore
+
+      - name: Install Chromium and system dependencies
+        shell: pwsh
+        run: ./scripts/ci/Install-Browser.ps1 -WithDependencies
+
+      - name: Execute test category and validate results
+        shell: pwsh
+        run: |
+          ./scripts/ci/Run-Tests.ps1 -Category $env:TEST_CATEGORY -ResultsDirectory "$env:TESTRUN_ARTIFACTSDIR/test-results"
+
+      - name: Publish test results and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-results-${{ inputs.category }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,27 @@
+name: Manual test execution
+
+on:
+  workflow_dispatch:
+    inputs:
+      category:
+        description: Test category
+        required: true
+        default: All
+        type: choice
+        options:
+          - All
+          - Smoke
+          - Regression
+          - E2E
+
+permissions:
+  contents: read
+
+run-name: Manual test execution - ${{ inputs.category }}
+
+jobs:
+  manual-tests:
+    name: Manual test run
+    uses: ./.github/workflows/reusable-test-runner.yml
+    with:
+      category: ${{ inputs.category }}

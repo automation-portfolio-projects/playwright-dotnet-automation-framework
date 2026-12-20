@@ -1,62 +1,70 @@
-# GIDEON-SYSTEM | Playwright .NET 10 Test Automation Framework
+# GIDEON-SYSTEM | Playwright .NET Test Automation Framework
 
-An independently written reference implementation of a layered, BDD-driven browser automation framework. No employer/client source code or data is used.
-
-> Initial portfolio scaffold. The project has been statically reviewed but has not yet been compiled or executed in the authoring environment. Run the verification commands below before publishing it or claiming a passing test suite.
-
-## Stack
-
-- .NET 10 / C# 14
-- Playwright for .NET (Chromium)
-- Reqnroll + NUnit
-- Autofac scenario-level dependency injection
-- GitHub Actions, TRX, screenshots and Playwright traces
+An independent, layered browser automation reference implementation using .NET 10, C# 14, Playwright (Chromium), Reqnroll, NUnit and Autofac. The repository contains a self-contained demonstration application and optional external search examples.
 
 ## Architecture
 
 ![Reference architecture](docs/reference-architecture.png)
 
-    Gherkin features / NUnit runner
-        → Reqnroll bindings + scenario hooks
-        → Page objects
-        → Browser session & configuration
-        → Local demonstration application
+- **Tests** — Reqnroll feature files, bindings, assertions and test-run configuration; references Domain contracts, test data and Bootstrap.
+- **Domain** — business-specific interactions and workflows, including task board and search.
+- **Model** — interfaces, DTOs and configuration contracts; no business implementation.
+- **Platform** — reusable Playwright browser/context/page lifecycle, configuration and common utilities.
+- **Bootstrap** — dependency composition root; **TestsData** — test data helpers.
 
-Dependency direction: the E2E test project references the reusable core. The core does not reference Reqnroll or NUnit. The Reqnroll scenario container owns each browser session. Feature-level parallelism runs with two workers; scenarios have separate browser contexts and browser processes in this starter. Browser sharing and further reusable components can be added after validating this baseline.
+Package versions are centralized in `Directory.Packages.props`. The solution is `Gideon.Automation.slnx`.
 
-## Repository structure
+## Local execution (PowerShell 7)
 
-- `src/Gideon.Automation.Core` — configuration, browser lifecycle and diagnostic paths
-- `tests/Gideon.Automation.E2E` — BDD features, page objects, reusable component, hooks, bindings, DI configuration
-- `tests/Gideon.Automation.E2E/Demo/index.html` — deterministic task board; no external website
-- `.github/workflows/e2e.yml` — Linux CI with result and artifact collection
-- `Directory.Packages.props` — centralized, pinned package versions
-
-## First run (Windows PowerShell)
-
-Install .NET 10 SDK and PowerShell 7, then execute from the repository root:
+From the repository root:
 
 ```powershell
-dotnet --version
 dotnet restore Gideon.Automation.slnx
 dotnet build Gideon.Automation.slnx -c Release --no-restore
-pwsh -File ./tests/Gideon.Automation.E2E/bin/Release/net10.0/playwright.ps1 install chromium
-$env:GIDEON_ARTIFACTS_DIR = (Join-Path $PWD 'artifacts')
-dotnet test Gideon.Automation.slnx -c Release --no-build --logger "trx;LogFileName=e2e.trx" --results-directory ./artifacts/test-results
+pwsh -File ./src/Platform/Gideon.Automation.Playwright.Platform/bin/Release/net10.0/playwright.ps1 install chromium
+./scripts/ci/Run-Tests.ps1 -Category All
+./scripts/ci/Run-Tests.ps1 -Category Smoke
+./scripts/ci/Run-Tests.ps1 -Category Regression
+./scripts/ci/Run-Tests.ps1 -Category E2E
 ```
 
-On Linux, add `--with-deps` to the Playwright install command. For a visible browser set `GIDEON_HEADLESS=false`. By default Chromium runs headless. If no artifact directory is configured, failure diagnostics are written beneath the test output directory.
+The default local browser remains headed and maximized. Set `$env:TESTRUN_ISHEADLESS = 'true'` to run headless. On Linux, install Chromium with `--with-deps`.
 
-## Demonstration scope
+The CI runner selects `TESTRUN_AUTOMATIONRUNTYPE=Pipeline`, sets `TESTRUN_ISHEADLESS=true`, uses a configured viewport, and installs Chromium and its system dependencies explicitly.
 
-Three scenarios: create a task, reject an empty task, and complete a task. The local task board is intentionally small and self-contained. The starter uses semantic locators, web-first assertions, no hard sleeps, and independent test state.
+## Test categorization
 
-Failure hooks attempt to capture a screenshot and Playwright trace before closing the browser. Results are emitted as TRX. CI uploads the results and diagnostic files even if the tests fail.
+| Tag | Purpose |
+| --- | --- |
+| `@Smoke` | Critical functionality |
+| `@Regression` | Functional regression coverage |
+| `@E2E` | End-to-end workflows |
+| `@External` | Optional external website examples; excluded from CI |
 
-## Before publication
+A scenario can have multiple categories; tags on a feature apply to its scenarios. The local task board has three independent scenarios: create a task, reject an empty task, and complete a task. One is tagged Smoke; all three are Regression and E2E. The original Google CAPTCHA examples are preserved with the External tag because their outcome depends on an external service.
 
-1. Run restore, build and all three scenarios on a clean .NET 10 machine.
-2. Temporarily introduce and revert a failing assertion to verify screenshot/trace artifacts.
-3. Review the CI run in GitHub Actions after pushing to a private or public repository.
-4. Choose a license with the repository owner. No open-source license is granted by this starter.
-5. Confirm the README reflects the results and current implementation before sharing on Upwork.
+To run external examples intentionally:
+
+```powershell
+dotnet test Gideon.Automation.slnx --filter "TestCategory=External"
+```
+
+## GitFlow
+
+- `develop` — default branch for active development.
+- `main` — release branch only.
+- `feature/<name>` — branch from develop for a specific feature; PR back into develop.
+- Release PRs target main from develop. Do not commit directly to develop or main.
+
+## Continuous integration
+
+- **PR validation** runs on PRs targeting develop or main and on pushes to those branches. All CI-eligible tests are required.
+- **Manual test execution** offers All, Smoke, Regression and E2E through GitHub Actions. It does not substitute for the PR quality gate. The workflow becomes available for manual dispatch once present on the default branch.
+- **Reusable test runner** restores, builds, installs Chromium, runs the selected tests, validates the TRX report and uploads diagnostics.
+- A failing build/test command, missing or empty report, failed, skipped or inconclusive test fails the gate. The runner also checks synthetic passing and failing TRX cases before executing browser tests.
+
+See [CI/CD and branch protection](docs/ci-cd.md) for setup and validation.
+
+## Publishing
+
+Review package licenses, repository visibility, source ownership and current CI results before sharing this portfolio. No production application or employer data is used by the local fixture.

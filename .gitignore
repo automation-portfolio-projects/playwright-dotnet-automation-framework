@@ -359,4 +359,7 @@ testCert.cer
 
 coverage-report/
 src/Playwright.Tests/coverage.*.xml
- 
+
+# Generated Reqnroll code-behind
+**/*.feature.cs
+**/*.feature.ndjson

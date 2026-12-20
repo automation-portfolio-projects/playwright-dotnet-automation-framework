@@ -55,6 +55,7 @@ public class PlatformPlaywrightModule : Module
     private static IConfigurationBuilder GetConfigurationBuilder()
     {
         var value = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
             .AddJsonFile("environments.json", optional: true, reloadOnChange: true)
             .AddJsonFile("environment.json", optional: true, reloadOnChange: true)
             .AddJsonFile("playwright.json", optional: true, reloadOnChange: true);
@@ -106,7 +107,11 @@ public class PlatformPlaywrightModule : Module
             browserTypeLaunchOptions.SlowMo = isHeadless
           ? 0
           : browserTypeLaunchOptions.SlowMo;
-            browserTypeLaunchOptions.Args = browserTypeLaunchOptions.Args;
+            if (isHeadless)
+            {
+                browserTypeLaunchOptions.Args = browserTypeLaunchOptions.Args?
+                    .Where(arg => arg != "--start-maximized").ToArray();
+            }
 
             //if (GetRunType() == RunType.Pipeline)
             //{
@@ -130,7 +135,10 @@ public class PlatformPlaywrightModule : Module
         {
             var browser = c.Resolve<IBrowser>();
             var browserNewContextOptions = c.Resolve<IPlaywrightConfiguration>().BrowserNewContextOptions;
-            browserNewContextOptions.ViewportSize = ViewportSize.NoViewport;
+            var configuration = c.Resolve<IPlaywrightConfiguration>();
+            browserNewContextOptions.ViewportSize = GetBrowserHeadlessOption(c)
+                ? configuration.PlaywrightPageOptions?.ViewportSize ?? new ViewportSize { Width = 1920, Height = 1080 }
+                : ViewportSize.NoViewport;
             SystemConfiguration.TestRun.SetEnvironmentVariable("TARGETBROWSER", $"Chromium v.{browser.Version}");
             return browser
           .NewContextAsync(browserNewContextOptions)

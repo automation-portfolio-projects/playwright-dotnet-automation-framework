@@ -1,0 +1,22 @@
+name: PR validation
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    name: PR quality gate
+    uses: ./.github/workflows/reusable-test-runner.yml
+    with:
+      category: All

@@ -82,7 +82,7 @@ public class SpecFlowHooks(
     {
         if (scenarioContext.TestError != null)
         {
-            string capture = await CaptureAsync();
+            await CaptureAsync();
             string message = string.IsNullOrEmpty(TestContext.CurrentContext.Result.Message)
               ? ""
               : $"{TestContext.CurrentContext.Result.Message}";
@@ -162,15 +162,25 @@ public class SpecFlowHooks(
         }
     }
 
-    private async Task<string> CaptureAsync()
+    private async Task CaptureAsync()
     {
-        Logger.Debug("ScreenShot capture is started.");
+        try
+        {
+            var root = Environment.GetEnvironmentVariable("TESTRUN_ARTIFACTSDIR");
+            if (string.IsNullOrWhiteSpace(root))
+            {
+                root = Path.Combine(TestContext.CurrentContext.WorkDirectory, "artifacts");
+            }
 
-        byte[] inArray = await page.ScreenshotAsync(new PageScreenshotOptions { OmitBackground = false, FullPage = true });
-        string base64String = Convert.ToBase64String(inArray, 0, inArray.Length, Base64FormattingOptions.InsertLineBreaks);
-
-        Logger.Debug("ScreenShot capture is finished.");
-
-        return base64String;
+            var directory = Path.Combine(root, "screenshots");
+            Directory.CreateDirectory(directory);
+            var path = Path.Combine(directory, $"failure-{Guid.NewGuid():N}.png");
+            await page.ScreenshotAsync(new PageScreenshotOptions { Path = path, FullPage = true });
+            TestContext.AddTestAttachment(path, "Screenshot on scenario failure");
+        }
+        catch (Exception exception)
+        {
+            Logger.Warning(exception, "Unable to capture failure screenshot");
+        }
     }
 }
